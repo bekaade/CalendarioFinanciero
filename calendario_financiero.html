@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CALENDARIO // BALANCES &amp; DIVIDENDOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+
+    /* Acentos optimizados para fondo oscuro */
+    --amber: #ffffff;
+    --green: #22c55e;
+    --red: #f43f5e;
+}
+  *{box-sizing:border-box;}
+ body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Inter,sans-serif;
+    min-height:100vh;
+    padding:40px;
+}
+  .scanlines{
+    pointer-events:none;
+    position:fixed; inset:0;
+    background:repeating-linear-gradient(
+      to bottom,
+      rgba(255,255,255,0.015) 0px,
+      rgba(255,255,255,0.015) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    mix-blend-mode:overlay;
+  }
+.wrap{
+    width:min(1400px,95%);
+    margin:auto;
+}
+
+  header{
+    border-bottom:1px solid var(--border);
+    padding-bottom:16px;
+    margin-bottom:24px;
+  }
+  .eyebrow{
+    color:var(--amber);
+    font-size:11px;
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    opacity:0.85;
+  }
+  h1{
+    font-size:22px;
+    margin:6px 0 4px;
+    font-weight:600;
+    letter-spacing:0.02em;
+  }
+  .sub{color:var(--muted); font-size:12.5px;}
+
+  .prompt-line{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    padding:12px 14px;
+    margin-top:18px;
+  }
+  .caret{color:var(--green); font-weight:700;}
+  .prompt-line input[type=text]{
+    flex:1;
+    background:transparent;
+    border:none;
+    outline:none;
+    color:var(--text);
+    font-family:inherit;
+    font-size:14px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+  }
+  .prompt-line input::placeholder{color:var(--muted); text-transform:none;}
+  .btn{
+    background:transparent;
+    border:1px solid var(--amber-dim);
+    color:var(--amber);
+    font-family:inherit;
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    padding:8px 14px;
+    cursor:pointer;
+    transition:all .15s ease;
+    white-space:nowrap;
+  }
+  .btn:hover{background:var(--amber); color:#0a0d09; border-color:var(--amber);}
+  .btn:disabled{opacity:0.4; cursor:default; background:transparent; color:var(--amber);}
+  .btn-ghost{border-color:var(--border); color:var(--muted);}
+  .btn-ghost:hover{background:var(--panel-2); color:var(--text);}
+
+  .toolbar{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:20px; margin-bottom:14px; gap:12px; flex-wrap:wrap;
+  }
+  .count{color:var(--muted); font-size:11.5px; letter-spacing:0.05em;}
+  .actions{display:flex; gap:8px;}
+
+  .settings{
+    display:none;
+    background:var(--panel);
+    border:1px solid var(--border);
+    padding:12px 14px;
+    margin-top:10px;
+    font-size:12px;
+    color:var(--muted);
+  }
+  .settings.open{display:block;}
+  .settings label{display:block; margin-bottom:6px; color:var(--text);}
+  .settings input{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    font-family:inherit;
+    font-size:13px;
+    padding:8px 10px;
+    outline:none;
+  }
+  .settings .hint{margin-top:8px; opacity:0.7; line-height:1.5;}
+
+.cards{
+    display:flex;
+    flex-wrap:wrap;
+    gap:24px;
+    align-items:flex-start;
+}
+
+.add-card{
+    width:260px;
+    height:170px;
+
+    border:3px dashed var(--border);
+    border-radius:22px;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    font-size:60px;
+    font-weight:300;
+
+    background:#1e293b;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.add-card:hover{
+    transform:scale(1.05);
+}
+
+.card{
+    background:var(--card);
+    border:3px solid var(--border);
+    border-radius:22px;
+    padding:22px;
+
+    width:260px;
+    min-height:170px;
+    flex:none;
+}
+  .card.soon{border-left-color:var(--red);}
+  .card.warn{border-left-color:var(--amber);}
+  .card.ok{border-left-color:var(--green-dim);}
+
+  .card-main{min-width:0;}
+  .ticker-row{display:flex; align-items:baseline; gap:10px; margin-bottom:8px;}
+  .ticker{font-size:17px; font-weight:700; letter-spacing:0.05em;}
+  .updated{font-size:10px; color:var(--muted);}
+
+  .dates{display:flex; gap:22px; flex-wrap:wrap;}
+  .date-block{min-width:120px;}
+  .date-label{
+    font-size:10px; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--muted); margin-bottom:3px;
+  }
+  .date-value{font-size:13.5px;}
+  .date-value.filled.soon{color:var(--red);}
+  .date-value.filled.warn{color:var(--amber);}
+  .date-value.filled.ok{color:var(--green);}
+  .date-value.empty{color:var(--muted); font-style:italic;}
+  .days-left{font-size:10px; opacity:0.75; margin-left:6px;}
+
+  .card-controls{display:flex; flex-direction:column; gap:6px; align-items:flex-end; justify-content:space-between;}
+  .icon-btn{
+    background:transparent; border:1px solid var(--border); color:var(--muted);
+    font-family:inherit; font-size:10px; letter-spacing:0.08em; text-transform:uppercase;
+    padding:5px 9px; cursor:pointer;
+  }
+  .icon-btn:hover{color:var(--text); border-color:var(--text);}
+  .icon-btn.danger:hover{color:var(--red); border-color:var(--red);}
+
+  .empty-state{
+    border:1px dashed var(--border);
+    padding:30px 16px;
+    text-align:center;
+    color:var(--muted);
+    font-size:12.5px;
+    line-height:1.7;
+  }
+  .empty-state .caret{display:inline;}
+
+  .error-msg{
+    font-size:11px; color:var(--red); margin-top:6px;
+  }
+
+  footer{
+    margin-top:36px;
+    color:var(--muted);
+    font-size:10.5px;
+    letter-spacing:0.05em;
+    text-align:center;
+    opacity:0.6;
+  }
+
+  @media (max-width:520px){
+    .card{grid-template-columns:1fr;}
+    .card-controls{flex-direction:row; align-items:center; margin-top:6px;}
+  }
+</style>
+</head>
+<body>
+<div class="scanlines"></div>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">BKD</div>
+    <h1>CALENDARIO DE BALANCES &amp; DIVIDENDOS</h1>
+  </header>
+
+<div class="cards" id="cardsContainer">
+</div>
+
+<div class="add-card" id="addCard">
+    +
+</div>
+
+  <div class="toolbar">
+    <span class="count" id="countLabel">0 tickers</span>
+    <div class="actions">
+      <button class="btn btn-ghost" id="refreshAllBtn">actualizar todo</button>
+      <button class="btn btn-ghost" id="settingsBtn">config</button>
+    </div>
+  </div>
+
+  <div class="settings" id="settingsPanel">
+    <label for="backendInput">URL del backend (tu Flask en la Raspberry Pi)</label>
+    <input type="text" id="backendInput" placeholder="http://localhost:5000">
+    <div class="hint">
+      Debe exponer <strong>GET /api/calendar/&lt;ticker&gt;</strong> devolviendo JSON:
+      { "ticker": "MELI", "next_earnings_date": "2026-08-15" | null, "next_dividend_date": "2026-09-01" | null }
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'calfin_tickers_v1';
+const BACKEND_KEY = 'calfin_backend_url';
+
+let tickers = [];
+let backendUrl = localStorage.getItem(BACKEND_KEY) || 'http://localhost:5000';
+
+const cardsContainer = document.getElementById('cardsContainer');
+const countLabel = document.getElementById('countLabel');
+const addCard = document.getElementById('addCard');
+const refreshAllBtn = document.getElementById('refreshAllBtn');
+const settingsBtn = document.getElementById('settingsBtn');
+const settingsPanel = document.getElementById('settingsPanel');
+const backendInput = document.getElementById('backendInput');
+
+backendInput.value = backendUrl;
+
+function loadTickers(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    tickers = raw ? JSON.parse(raw) : [];
+  }catch(e){
+    tickers = [];
+  }
+}
+
+function saveTickers(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tickers));
+}
+
+function daysUntil(dateStr){
+  if(!dateStr) return null;
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const target = new Date(dateStr + 'T00:00:00');
+  return Math.round((target - today) / 86400000);
+}
+
+function urgencyClass(days){
+  if(days === null) return '';
+  if(days < 0) return '';
+  if(days <= 3) return 'soon';
+  if(days <= 14) return 'warn';
+  return 'ok';
+}
+
+function fmtDate(dateStr){
+  if(!dateStr) return null;
+  const d = new Date(dateStr + 'T00:00:00');
+  return d.toLocaleDateString('es-AR', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+function cardUrgency(t){
+  const de = daysUntil(t.next_earnings_date);
+  const dd = daysUntil(t.next_dividend_date);
+  const candidates = [de, dd].filter(d => d !== null && d >= 0);
+  if(candidates.length === 0) return '';
+  const min = Math.min(...candidates);
+  return urgencyClass(min);
+}
+
+function renderCards(){
+  cardsContainer.innerHTML = '';
+  countLabel.textContent = tickers.length + (tickers.length === 1 ? ' ticker' : ' tickers');
+
+  if(tickers.length === 0){
+    cardsContainer.innerHTML = `
+      <div class="empty-state">
+        <span class="caret">&gt;</span> no hay tickers cargados todavía.<br>
+        Hacé clic en el botón "+" para agregar tu primer ticker.
+      </div>`;
+    return;
+  }
+
+  tickers.forEach((t, idx) => {
+    const div = document.createElement('div');
+    const urgency = cardUrgency(t);
+    div.className = 'card' + (urgency ? ' ' + urgency : '');
+
+    const earningsDays = daysUntil(t.next_earnings_date);
+    const dividendDays = daysUntil(t.next_dividend_date);
+    const earningsUrgency = urgencyClass(earningsDays);
+    const dividendUrgency = urgencyClass(dividendDays);
+
+    const earningsHtml = t.next_earnings_date
+      ? `<span class="date-value filled ${earningsUrgency}">${fmtDate(t.next_earnings_date)}${earningsDays>=0?`<span class="days-left">(${earningsDays===0?'hoy':'en '+earningsDays+'d'})</span>`:''}</span>`
+      : `<span class="date-value empty">sin dato</span>`;
+
+    const dividendHtml = t.next_dividend_date
+      ? `<span class="date-value filled ${dividendUrgency}">${fmtDate(t.next_dividend_date)}${dividendDays>=0?`<span class="days-left">(${dividendDays===0?'hoy':'en '+dividendDays+'d'})</span>`:''}</span>`
+      : `<span class="date-value empty">No aplica</span>`;
+
+    div.innerHTML = `
+      <div class="card-main">
+        <div class="ticker-row">
+          <span class="ticker">${t.ticker}</span>
+          <span class="updated">${t.last_updated ? 'act. ' + t.last_updated : ''}</span>
+        </div>
+        <div class="dates">
+          <div class="date-block">
+            <div class="date-label">balance / earnings</div>
+            ${earningsHtml}
+          </div>
+          <div class="date-block">
+            <div class="date-label">dividendo</div>
+            ${dividendHtml}
+          </div>
+        </div>
+        ${t.error ? `<div class="error-msg">${t.error}</div>` : ''}
+      </div>
+      <div class="card-controls">
+        <button class="icon-btn danger" data-action="delete" data-idx="${idx}">borrar</button>
+        <button class="icon-btn" data-action="refresh" data-idx="${idx}">actualizar</button>
+      </div>
+    `;
+    cardsContainer.appendChild(div);
+  });
+}
+
+async function fetchTickerData(ticker){
+  const url = `${backendUrl.replace(/\/$/, '')}/api/calendar/${encodeURIComponent(ticker)}`;
+  const res = await fetch(url);
+  if(!res.ok) throw new Error('backend respondió ' + res.status);
+  const data = await res.json();
+  return data;
+}
+
+async function addTicker(ticker){
+
+    const raw = ticker.trim().toUpperCase();
+
+    if(!raw) return;
+
+    if(tickers.some(t => t.ticker === raw)){
+        alert("Ese ticker ya existe.");
+        return;
+    }
+
+    const entry = {
+        ticker: raw,
+        next_earnings_date: null,
+        next_dividend_date: null,
+        last_updated: null,
+        error: null
+    };
+
+    tickers.push(entry);
+
+    saveTickers();
+    renderCards();
+
+    await refreshOne(tickers.length - 1);
+}
+
+async function refreshOne(idx){
+  const t = tickers[idx];
+  if(!t) return;
+  try{
+    const data = await fetchTickerData(t.ticker);
+    t.next_earnings_date = data.next_earnings_date || null;
+    t.next_dividend_date = data.next_dividend_date || null;
+    t.error = null;
+  }catch(e){
+    t.error = 'no se pudo actualizar: ' + e.message + ' (¿backend activo en ' + backendUrl + '?)';
+  }
+  t.last_updated = new Date().toLocaleTimeString('es-AR', {hour:'2-digit', minute:'2-digit'});
+  saveTickers();
+  renderCards();
+}
+
+async function refreshAll(){
+  refreshAllBtn.disabled = true;
+  refreshAllBtn.textContent = 'actualizando...';
+  for(let i = 0; i < tickers.length; i++){
+    await refreshOne(i);
+  }
+  refreshAllBtn.disabled = false;
+  refreshAllBtn.textContent = 'actualizar todo';
+}
+cardsContainer.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-action]');
+  if(!btn) return;
+
+  const idx = parseInt(btn.dataset.idx, 10);
+
+  if(btn.dataset.action === 'delete'){
+    tickers.splice(idx, 1);
+    saveTickers();
+    renderCards();
+  } else if(btn.dataset.action === 'refresh'){
+    refreshOne(idx);
+  }
+});
+addCard.addEventListener("click", () => {
+
+    const ticker = prompt("Ingrese el ticker (Ej: MELI)");
+
+    if(!ticker) return;
+
+    addTicker(ticker);
+
+});
+
+
+refreshAllBtn.addEventListener('click', refreshAll);
+
+settingsBtn.addEventListener('click', () => {
+  settingsPanel.classList.toggle('open');
+});
+
+backendInput.addEventListener('change', () => {
+  backendUrl = backendInput.value.trim() || 'http://raspbkd:5000';
+  localStorage.setItem(BACKEND_KEY, backendUrl);
+});
+
+loadTickers();
+renderCards();
+</script>
+</body>
+</html>
